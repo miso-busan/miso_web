@@ -116,7 +116,6 @@
 .photo-open .icon { width: 17px; height: 17px; }
 .activity-photo-link:hover .photo-open { background: #354f5f; }
 .activity-photo figcaption { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 12px; padding: 21px; color: #344e5e; font-size: 17px; line-height: 1.8; }
-.activity-photo figcaption > :only-child { grid-column: 1 / -1; }
 .photo-number { color: #536a78; font-size: 14px; padding-top: 3px; }
 .notice-card-meta .record-tag { padding: 4px 10px; border-radius: 4px; background: #edf2f4; color: #425c6b; font-size: 14px; line-height: 1.6; }
 .is-article .article-content .article-record { margin-bottom: 28px; padding: 16px 20px; background: #eef3f5; border-left: 3px solid #829caa; color: #435d6b; font-size: 15px; line-height: 1.9; }
