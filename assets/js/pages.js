@@ -75,9 +75,21 @@
         });
       }
     });
+    const linkedPanel = hash => panels.findIndex(panel => `#${panel.id}` === hash);
+    // Reveal the panel before a guide link follows its fragment, including repeat visits to the same hash.
+    document.querySelectorAll('a[href^="#booking-step-"]:not(.booking-step-tab)').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const index = linkedPanel(link.hash);
+        if (index < 0) return;
+        selectStep(index);
+        panels[index].focus({ preventScroll: true });
+      });
+    });
     function selectLinkedStep() {
-      const linked = panels.findIndex(panel => `#${panel.id}` === location.hash);
-      selectStep(linked < 0 ? 0 : linked);
+      const index = linkedPanel(location.hash);
+      selectStep(index < 0 ? 0 : index);
+      if (index >= 0) panels[index].scrollIntoView({ block: 'start', behavior: reduced.matches ? 'instant' : 'auto' });
     }
     selectLinkedStep(); addEventListener('hashchange', selectLinkedStep);
   }

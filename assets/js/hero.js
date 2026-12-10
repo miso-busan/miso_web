@@ -48,7 +48,7 @@
       #endif
       varying vec2 vUV;
       uniform sampler2D uPicture,uFirst,uQuiet,uFarewell,uWork;
-      uniform vec2 uResolution,uImage,uFirstSize,uQuietSize,uFarewellSize,uWorkSize,uPointer;uniform float uIntro,uTime,uCompact;
+      uniform vec2 uResolution,uImage,uFirstSize,uQuietSize,uFarewellSize,uWorkSize,uPointer,uCoverFocus;uniform float uIntro,uTime,uCompact;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       vec3 shot(sampler2D source,vec2 dimensions,vec2 centre,float zoom,float blur,float fitMode){
         float aspect=uResolution.x/uResolution.y,imageAspect=dimensions.x/dimensions.y;
@@ -69,10 +69,14 @@
         float zoom=mix(1.12,1.018,travel)+sin(uTime*.065)*.002*settled;
         vec2 centre=mix(vec2(.54,.5),vec2(.5,.5),travel);
         if(portrait){
-          // Use the same vertical position as the portrait image in cinema.css.
-          centre=vec2(.5,1.-crop.y*.5-(1.-crop.y)*.16);
+          // Match the CSS crop after the full-screen opening.
+          float photoTop=t>=24.?uCoverFocus.y:.16;
+          centre=vec2(.5,1.-crop.y*.5-(1.-crop.y)*photoTop);
           zoom=1.;
         }
+        // In the settled cover the wide photo is cropped toward the baker.
+        // Keep the original full-viewport framing throughout the opening film.
+        if(!portrait && t>=24.) centre.x=.5+(uCoverFocus.x-.5)*(1.-crop.x/zoom);
         vec2 uv=(vUV-.5)*crop/zoom+centre;
         float contained=1.;
         if(portrait&&t<24.){
@@ -88,7 +92,7 @@
         }
         vec3 picture=texture2D(uPicture,clamp(uv,vec2(.002),vec2(.998))).rgb;
         float left=1.-smoothstep(.12,.63,vUV.x);
-        float shade=mix(left*.57,.025,uCompact)*settled;
+        float shade=t>=24. ? 0. : mix(left*.57,.025,uCompact)*settled;
         picture=mix(picture,vec3(.042,.078,.108),shade);
         return mix(vec3(.028,.055,.075),picture,contained);
       }
@@ -137,16 +141,21 @@
       else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,picture);
     }
     stills.forEach((picture,index)=>upload(index,picture));
-    const uniforms=Object.fromEntries(['uPicture','uFirst','uQuiet','uFarewell','uWork','uResolution','uImage','uFirstSize','uQuietSize','uFarewellSize','uWorkSize','uPointer','uIntro','uTime','uCompact'].map(n=>[n,gl.getUniformLocation(program,n)]));
+    const uniforms=Object.fromEntries(['uPicture','uFirst','uQuiet','uFarewell','uWork','uResolution','uImage','uFirstSize','uQuietSize','uFarewellSize','uWorkSize','uPointer','uCoverFocus','uIntro','uTime','uCompact'].map(n=>[n,gl.getUniformLocation(program,n)]));
     const attribute=gl.getAttribLocation(program,'aPosition');
-    function size(){const bounds=intro?{width:innerWidth,height:innerHeight}:scene.getBoundingClientRect();const ratio=Math.min(devicePixelRatio||1,innerWidth<761?1:1.25);canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);gl.viewport(0,0,canvas.width,canvas.height);resetSize=false;}
+    let focusX=.5,focusY=.5;
+    function size(){
+      const [horizontal,vertical]=getComputedStyle(image).objectPosition.split(' ');
+      const fraction=part=>part?.endsWith('%') ? parseFloat(part)/100 : .5;
+      focusX=fraction(horizontal);focusY=fraction(vertical);
+      const bounds=intro?{width:innerWidth,height:innerHeight}:scene.getBoundingClientRect();const ratio=Math.min(devicePixelRatio||1,innerWidth<761?1:1.25);canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);gl.viewport(0,0,canvas.width,canvas.height);resetSize=false;}
     return{setShot(index,picture){stills[index]=picture;upload(index,picture);},draw(t,time,px,py){
       if(resetSize)size();gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(attribute);gl.vertexAttribPointer(attribute,2,gl.FLOAT,false,0,0);
       textures.forEach((texture,index)=>{gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,texture);});
       gl.uniform1i(uniforms.uPicture,0);gl.uniform1i(uniforms.uFirst,1);gl.uniform1i(uniforms.uQuiet,2);gl.uniform1i(uniforms.uFarewell,3);gl.uniform1i(uniforms.uWork,4);
       gl.uniform2f(uniforms.uResolution,canvas.width,canvas.height);gl.uniform1f(uniforms.uCompact,innerWidth<981?1:0);
       ['uImage','uFirstSize','uQuietSize','uFarewellSize','uWorkSize'].forEach((name,index)=>gl.uniform2f(uniforms[name],stills[index].naturalWidth,stills[index].naturalHeight));
-      gl.uniform2f(uniforms.uPointer,px,py);gl.uniform1f(uniforms.uIntro,t);gl.uniform1f(uniforms.uTime,time);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      gl.uniform2f(uniforms.uCoverFocus,focusX,focusY);gl.uniform2f(uniforms.uPointer,px,py);gl.uniform1f(uniforms.uIntro,t);gl.uniform1f(uniforms.uTime,time);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     }};
   }
 

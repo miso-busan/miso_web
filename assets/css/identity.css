@@ -1,0 +1,319 @@
+/* The screen edition. The opening film, printable checklists and loan data are independent. */
+:root {
+  --harbor-ink: #183b36;
+  --harbor-green: #256655;
+  --harbor-muted: #485c54;
+  --harbor-paper: #f7f6f0;
+  --harbor-mist: #edf3ee;
+  --harbor-rule: #cdd8cf;
+}
+body:is(.immersive-home,.interior-page) > .header {
+  background: #fffefa;
+  border-bottom-color: #dee5de;
+  box-shadow: none;
+}
+body:is(.immersive-home,.interior-page) .header .header-consult {
+  color: #fff;
+  background: var(--harbor-ink);
+  border-color: var(--harbor-ink);
+}
+body:is(.immersive-home,.interior-page) .header .header-consult:hover { background: #285849; }
+.company-quick-bar { background: #edf3ef; border-color: #d9e3dc; color: #244c41; }
+@media (max-width:1100px) {
+  body.immersive-home .header .navigation.is-open { background: #fffefa; color: var(--harbor-ink); border-color: var(--harbor-rule); }
+  body.immersive-home .header .navigation.is-open > a { color: var(--harbor-ink); }
+}
+
+/* Keep the photographic opening full-screen. Its final frame sits beside the headline. */
+.immersive-home .cover-hero[data-hero] {
+  display: block;
+  min-height: 0;
+  background: var(--harbor-paper);
+  color: var(--harbor-ink);
+  border-bottom: 1px solid #e0e4da;
+}
+.immersive-home .cover-hero[data-hero] .world-hero-shell {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  grid-template-areas: "copy photo" "routes photo";
+  grid-template-rows: 1fr auto;
+  align-items: stretch;
+  gap: 20px clamp(28px, 4.5vw, 72px);
+  min-height: 0;
+  padding-block: clamp(28px, 3.25vw, 54px);
+}
+.immersive-home .cover-hero[data-hero] .world-hero-copy {
+  grid-area: copy;
+  align-self: center;
+  justify-self: start;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  pointer-events: auto;
+}
+.cover-hero .world-eyebrow {
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 clamp(14px, 1.6vw, 24px);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: .025em;
+  color: var(--harbor-green);
+}
+.cover-hero .world-eyebrow::before { content: ""; width: 27px; height: 2px; background: #a3854a; }
+.immersive-home .cover-hero[data-hero] h1 {
+  margin: 0;
+  color: var(--harbor-ink);
+  font-size: clamp(46px, 4.85vw, 75px);
+  line-height: 1.2;
+  letter-spacing: -.06em;
+  text-shadow: none;
+}
+.cover-hero h1 em { color: var(--harbor-green); }
+.immersive-home .cover-hero[data-hero] .world-description {
+  margin-top: clamp(16px, 1.5vw, 23px);
+  color: var(--harbor-muted);
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.75;
+  text-shadow: none;
+}
+.immersive-home .cover-hero[data-hero] .world-actions { margin-top: clamp(18px, 2vw, 28px); gap: 12px 22px; }
+.cover-hero .world-actions .world-primary {
+  gap: 16px;
+  min-height: 50px;
+  padding: 12px 20px;
+  border: 1px solid var(--harbor-ink);
+  border-radius: 6px;
+  background: var(--harbor-ink);
+  color: #fff;
+}
+.cover-hero .world-actions .world-primary:hover { background: var(--harbor-green); border-color: var(--harbor-green); transform: none; }
+.cover-hero .world-actions .world-secondary { min-height: 44px; gap: 7px; color: var(--harbor-ink); font-weight: 600; }
+.cover-hero .world-secondary:hover, .cover-index:hover { text-decoration: underline; text-underline-offset: .25em; }
+.cover-hero :is(.cover-index, .cinema-city-links a, .world-actions a):focus-visible { outline: 3px solid #327268; outline-offset: 3px; }
+.cover-picture {
+  grid-area: photo;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: clamp(388px, 33vw, 490px);
+  border-radius: 5px clamp(36px, 5.2vw, 80px) 5px 5px;
+  background: #d7dfd5;
+}
+.immersive-home .cover-hero[data-hero] .cinema-scene { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }
+.immersive-home .cover-hero[data-hero] .cinema-city { object-position: 76% 50%; }
+.cover-hero .cinema-scene-shade, .cover-hero .cinema-scene::after { display: none; }
+.immersive-home .cover-hero[data-hero] .world-bottom {
+  position: absolute;
+  inset: 14px auto auto 14px;
+  width: auto;
+  z-index: 3;
+  display: block;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.immersive-home .cover-hero[data-hero] .world-controls { display: flex; align-items: center; gap: 0; width: auto; }
+.cover-hero .world-controls .cinema-replay > span:last-child { font-size: inherit; }
+.cover-hero .world-controls button {
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 13px;
+  border: 0;
+  border-radius: 0;
+  color: var(--harbor-ink);
+  background: #fffef4f5;
+}
+.cover-hero .world-controls button:first-child { border-radius: 5px 0 0 5px; }
+.cover-hero .world-controls button:last-child { border-radius: 0 5px 5px 0; }
+.cover-hero .world-controls button + button { border-left: 1px solid #c1cfc4; }
+.cover-hero .world-controls button:hover { background: #e4eedf; }
+.cover-hero .world-controls button:focus-visible { outline: 2px solid #296453; outline-offset: -4px; }
+.cover-products { grid-area: routes; border-top: 1px solid #c6d1c7; padding-top: 6px; }
+.cover-index { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; font-weight: 600; color: #446353; }
+.cover-index .icon { width: 15px; height: 15px; }
+.immersive-home .cover-hero[data-hero] .cinema-city-links {
+  position: static;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+}
+.immersive-home .cover-hero[data-hero] .cinema-city-links > a {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  padding: 5px clamp(8px, 1.1vw, 16px);
+  box-shadow: none;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  backdrop-filter: none;
+  font-weight: 600;
+  font-size: clamp(14px, 1.15vw, 17px);
+  color: var(--harbor-ink);
+  white-space: nowrap;
+}
+.immersive-home .cover-hero[data-hero] .cinema-city-links > a:first-child { padding-left: 0; }
+.cover-hero .cinema-city-links > a + a::before { content: ""; position: absolute; left: 0; width: 1px; height: 12px; background: #bfcac1; }
+.immersive-home .cover-hero[data-hero] .cinema-city-links > a:hover { background: transparent; color: #28614e; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Service directory, with one visual treatment for every route. */
+.home-access { padding: clamp(24px, 2.6vw, 38px) 0 0; background: #fff; }
+.access-heading { display: flex; align-items: center; gap: 18px; }
+.immersive-home .home-access h2 { margin: 0; font-size: clamp(20px, 1.7vw, 25px); line-height: 1.45; letter-spacing: -.035em; color: var(--harbor-ink); }
+.access-heading::after { content: ""; flex: 1; border-top: 1px solid #d9e2db; }
+.immersive-home .home-access .quick-links { gap: 0; padding: 0; margin-block: 12px 0; background: transparent; border: 0; }
+.immersive-home .home-access .quick-links > a {
+  background: #fff;
+  border-radius: 0;
+  padding-block: 15px;
+  color: var(--harbor-ink);
+}
+.immersive-home .home-access .quick-links > a > .icon:first-child { background: #edf3ee; color: #376656; border-radius: 50%; }
+.immersive-home .home-access .quick-links small { color: #4a6057; }
+.immersive-home .home-access .quick-links > a:is(:hover,:focus-visible) { background: #edf3ee; border-radius: 5px; }
+.immersive-home .latest-notice { border-block: 1px solid #dde5dd; margin-block: 14px 0; }
+.immersive-home .latest-notice .notice-label { border: 0; color: #325e4d; background: #e9f1e9; }
+@media (min-width: 981px) {
+  .immersive-home .home-access .quick-links > a:not(:first-child) { border-left: 1px solid #e0e6df; }
+}
+
+/* Guide pages share the cover's paper, type and restrained use of colour. */
+.interior-page .interior-hero, .page-reservation .reservation-hero {
+  background: var(--harbor-paper);
+  border-bottom: 1px solid #dbe2d9;
+}
+.interior-page .interior-hero :is(h1,h1 i), .page-reservation .reservation-hero h1 { color: var(--harbor-ink); }
+.interior-page .interior-hero h1, .page-reservation .reservation-hero h1 { line-height: 1.24; letter-spacing: -.052em; }
+.interior-page .interior-hero .interior-description, .page-reservation .reservation-hero-copy > p:not(.eyebrow) { color: var(--harbor-muted); }
+.interior-page :is(.interior-hero,.reservation-hero) .breadcrumb { color: #53665b; }
+.interior-page .interior-hero .interior-action, .page-reservation .entry-actions .text-link { color: #255746; }
+.page-reservation .entry-actions .button, .page-prepare .entry-actions .button { color: white; background: var(--harbor-ink); border-color: var(--harbor-ink); }
+.page-reservation .entry-actions .button:hover, .page-prepare .entry-actions .button:hover { background: #285747; }
+.page-reservation .reservation-hero-grid { padding-top: 12px; }
+.page-reservation .reservation-app-preview { padding: 18px; border-radius: 6px 38px 6px 6px; box-shadow: none; }
+.page-reservation .itta-app-stage { padding-top: 45px; }
+.page-reservation .itta-lifestyle { top: 14px; }
+.page-reservation .reservation-app-preview figcaption { margin-top: 12px; }
+.page-reservation .reservation-app-preview figcaption { padding-top: 10px; border-top: 1px solid #c7d7ca; }
+.page-reservation .reservation-app-preview figcaption > strong { margin-top: 2px; }
+.preview-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 19px; }
+.preview-actions a { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; color: #295747; font-size: 15px; font-weight: 600; }
+.preview-actions a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+
+.immersive-home #products { background: #f4f6f1; }
+.support-finder { border: 1px solid #cbd7cc; border-radius: 6px 24px 6px 6px; box-shadow: none; }
+.support-finder .finder-introduction { background: #e7eee5; padding: clamp(23px, 2.5vw, 38px); }
+body:is(.immersive-home,.interior-page) .support-finder .finder-introduction h3 { margin: 0; color: var(--harbor-ink); line-height: 1.35; }
+.support-finder .finder-introduction > p { margin-top: 10px; color: var(--harbor-muted); line-height: 1.65; }
+.support-finder .finder-photo { margin: 20px 0 0; }
+.support-finder .finder-photo img { aspect-ratio: 1.9; object-fit: cover; object-position: 50% 38%; height: auto; }
+.support-finder .finder-progress {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px;
+  margin: 0 0 20px; padding: 0; border: 0;
+}
+.support-finder .finder-progress li {
+  position: relative; gap: 7px; padding: 0 0 9px;
+  align-items: baseline; flex-direction: row;
+  border-bottom: 2px solid #dce4de;
+  font-size: 14px; font-weight: 400; color: #53665b; white-space: nowrap;
+}
+.support-finder .finder-progress li > span { border: 0; padding: 0; background: none; font-size: 12px; font-variant-numeric: tabular-nums; color: inherit; }
+.support-finder .finder-progress li[aria-current], .support-finder .finder-progress li.is-complete { color: #235b48; border-color: #40775f; font-weight: 600; }
+.support-finder .finder-progress li[aria-current] > span { background: none; color: inherit; }
+.support-finder .finder-choice { position: relative; padding: 13px 27px 13px 15px; border-color: #d0ddd1; background: #fbfcfa; border-radius: 5px; min-height: 76px; }
+.support-finder .finder-choice::after { content: ""; position: absolute; right: 12px; top: calc(50% - 3px); width: 6px; height: 6px; border: solid #5f7d69; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.support-finder .finder-choice:hover { background: #edf3ec; border-color: #70927b; translate: 0; }
+.support-finder .finder-choice:focus-visible { outline-color: #32705b; }
+.support-finder .finder-choice strong, .support-finder .finder-screen h4 { color: var(--harbor-ink); }
+.support-finder .finder-choice > span { color: #4a6053; }
+.support-finder .finder-interaction > .finder-assurance { margin: 15px 0 0; padding: 10px 0 0; border-top: 1px solid #dbe3db; color: #526159; font-size: 14px; line-height: 1.6; }
+
+/* A small waterfront drawing belongs with the directions, away from the phone numbers. */
+body:is(.immersive-home,.interior-page) .contact-section { background: #183b35; }
+.contact-grid > div:first-child::after, .contact-grid::after {
+  content: "";
+  display: block;
+  width: min(94%, 450px);
+  aspect-ratio: 620 / 108;
+  margin-top: 19px;
+  background: #bbd0ba;
+  mask: url("../editorial/busan-harbor.svg") left bottom / contain no-repeat;
+}
+.contact-grid::after { display: none; }
+.contact-section .visit-card { background: #fbfbf6; border-radius: 5px 27px 5px 5px; }
+
+@media (min-width: 761px) and (max-width: 980px) {
+  .immersive-home .cover-hero[data-hero] .world-hero-shell { gap: 18px 24px; grid-template-columns: 1fr 1fr; }
+  .immersive-home .cover-hero[data-hero] h1 { font-size: clamp(37px, 5.1vw, 49px); }
+  .immersive-home .cover-hero[data-hero] .cinema-city { object-position: center 16%; }
+  .cover-picture { min-height: 356px; }
+  .immersive-home .home-access .quick-links > a { grid-column: auto; border-bottom: 1px solid #e0e6df; }
+}
+@media (max-width: 760px) {
+  .immersive-home .cover-hero[data-hero] .world-hero-shell {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "copy" "photo" "routes";
+    grid-template-rows: auto;
+    row-gap: 15px;
+    padding-block: 24px 9px;
+  }
+  .immersive-home .cover-hero[data-hero] .world-eyebrow { font-size: 14px; margin-bottom: 11px; }
+  .immersive-home .cover-hero[data-hero] h1 { font-size: clamp(34px, 8.5vw, 51px); }
+  .immersive-home .cover-hero[data-hero] .world-description { margin-top: 11px; line-height: 1.65; }
+  .immersive-home .cover-hero[data-hero] .world-actions { margin-top: 15px; gap: 8px 18px; }
+  .cover-hero .world-actions .world-primary { min-height: 46px; padding: 9px 15px; }
+  .cover-picture { height: clamp(211px, 67vw, 414px); min-height: 0; border-top-right-radius: 36px; }
+  .immersive-home .cover-hero[data-hero] .cinema-city { object-position: center 22%; }
+  .immersive-home .cover-hero[data-hero] .world-bottom { inset: 7px auto auto 7px; }
+  .cover-hero .world-controls button { min-height: 44px; padding-inline: 9px; }
+  .cover-hero .world-controls .replay-detail, .cover-hero .world-controls .motion-label { display: none; }
+  .cover-hero .world-controls .hero-motion-toggle { min-width: 44px; justify-content: center; }
+  .cover-index { gap: 4px; }
+  .cover-index-verb { display: none; }
+  .cover-products { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 0; }
+  .immersive-home .cover-hero[data-hero] .cinema-city-links { width: auto; flex-wrap: wrap; }
+  .immersive-home .cover-hero[data-hero] .cinema-city-links > a { padding-inline: 9px; }
+  .immersive-home .cover-hero[data-hero] .cinema-city-links > a:first-child { padding-left: 0; }
+  .home-access { padding-top: 21px; }
+  .immersive-home .home-access .quick-links { margin-top: 8px; }
+  .immersive-home .home-access .quick-links > a { border-bottom: 1px solid #dce5dc; padding: 11px 6px; }
+  .immersive-home .home-access .quick-links > a:first-child { border-top: 1px solid #dce5dc; }
+  .immersive-home .home-access .quick-links > a > span { font-size: 15px; }
+  .immersive-home .latest-notice { margin-top: 10px; }
+  .support-finder .finder-introduction, .support-finder .finder-interaction { padding: 18px clamp(14px,4.6vw,24px); }
+  .support-finder .finder-introduction > p { margin-top: 6px; font-size: 16px; }
+  .support-finder .finder-progress { gap: 5px; margin-bottom: 15px; }
+  .support-finder .finder-progress li { font-size: 13px; gap: 5px; }
+  .support-finder .finder-choice { min-height: 58px; padding: 10px 27px 10px 13px; }
+  .page-reservation .reservation-app-preview { padding: 16px 12px; }
+  .page-reservation .itta-app-stage { padding-top: 50px; }
+  .contact-grid > div:first-child::after { display: none; }
+  .contact-grid::after { display: block; justify-self: center; width: min(90%,340px); margin: -4px 0 0; }
+}
+@media (max-width: 360px) {
+  .immersive-home .cover-hero[data-hero] .cinema-city-links > a { font-size: 13.5px; padding-inline: 7px; }
+  .immersive-home .cover-hero[data-hero] .cinema-city-links > a:first-child { padding-left: 0; }
+}
+@media (min-width: 600px) and (max-width: 760px) {
+  .immersive-home .cover-hero[data-hero] .world-hero-shell {
+    grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+    grid-template-areas: "copy photo" "routes routes";
+    gap: 16px 24px;
+    padding-block: 24px 12px;
+  }
+  .immersive-home .cover-hero[data-hero] h1 { font-size: clamp(33px,5.1vw,39px); }
+  .immersive-home .cover-hero[data-hero] .world-actions { gap: 5px 16px; }
+  .cover-picture { height: auto; min-height: 302px; }
+  .immersive-home .cover-hero[data-hero] .cinema-city { object-position: center 16%; }
+}
