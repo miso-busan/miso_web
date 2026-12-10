@@ -68,7 +68,11 @@
         vec2 crop=vec2(min(1.,aspect/imageAspect),min(1.,imageAspect/aspect));
         float zoom=mix(1.12,1.018,travel)+sin(uTime*.065)*.002*settled;
         vec2 centre=mix(vec2(.54,.5),vec2(.5,.5),travel);
-        if(portrait){centre=vec2(.5,.5);zoom=1.;}
+        if(portrait){
+          // Use the same vertical position as the portrait image in cinema.css.
+          centre=vec2(.5,1.-crop.y*.5-(1.-crop.y)*.16);
+          zoom=1.;
+        }
         vec2 uv=(vUV-.5)*crop/zoom+centre;
         float contained=1.;
         if(portrait&&t<24.){

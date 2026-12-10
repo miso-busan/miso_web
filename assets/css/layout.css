@@ -28,6 +28,13 @@
 }
 
 /* A separate row keeps the mobile masthead the same height. */
+@media (max-width: 360px) {
+ .header .header-inner { width: calc(100% - 24px); gap: 5px; }
+ .header .brand { gap: 6px; }
+ .header .header-actions { gap: 3px; }
+ .header .header-consult { padding-inline: 9px; font-size: 13px; white-space: nowrap; }
+}
+
 .company-quick-bar {
   display: none;
   background: #edf4f4;
@@ -384,14 +391,6 @@
 .immersive-home .social-visual { border-radius:6px; box-shadow:none; border:1px solid #dae3e8; }
 .immersive-home .social-visual>div { background:#eef3f6; color:#24485e; padding:25px; }
 .immersive-home .social-visual>div>span { color:#425c70; }
-.immersive-home .process-section { background:#f1f5f7; border-block:1px solid #dce5eb; }
-.immersive-home .steps { gap:0; border-top:1px solid #b8cad6; }
-.immersive-home .steps>li { padding:30px 26px 0; background:none; border:0; border-right:1px solid #cbd8e2; border-radius:0; box-shadow:none; }
-.immersive-home .steps>li:first-child { padding-left:0; }
-.immersive-home .steps>li:last-child { border-right:0; }
-.immersive-home .step-number { background:none; border:0; color:#42728e; font-size:34px; width:auto; height:auto; margin-bottom:24px; justify-content:flex-start; }
-.immersive-home .steps h3 { font-size:23px; }
-.immersive-home .steps p { font-size:17px; line-height:1.85; }
 .immersive-home .home-stories { background:#102b3d; }
 .immersive-home .home-stories .section-heading :is(h2,p), .immersive-home .home-stories .section-heading .text-link { color:#f6f8f9; }
 .immersive-home .home-stories .section-heading .eyebrow { color:#d9c399; }
@@ -415,11 +414,8 @@
 .reservation-banner-copy { padding:50px 52px; }
 .reservation-banner h2 { font-size:clamp(29px,2.9vw,42px); }
 .immersive-home .news-section { background:#fff; }
-.immersive-home .news-grid { gap:24px; }
 .immersive-home .news-card { border:1px solid #d7e2e8; border-radius:5px; box-shadow:none; }
 .immersive-home .news-image { aspect-ratio:1.7; }
-.immersive-home .news-copy { padding:25px; }
-.immersive-home .news-copy h3 { font-size:23px; line-height:1.5; }
 .immersive-home .news-copy p { font-size:16px; }
 .interior-page .interior-hero { background:#f0f4f7; border-bottom:1px solid #d8e3ea; }
 .interior-page .interior-hero-grid { min-height:530px; gap:65px; padding-bottom:38px; }
@@ -472,29 +468,19 @@
  .immersive-home .social-section { padding-block:62px; }
  .immersive-home .social-grid { gap:35px; }
  .immersive-home .social-copy h2 { font-size:31px; }
- .immersive-home .steps { display:grid; grid-template-columns:1fr 1fr; gap:24px 16px; border-top:0; }
- .immersive-home .steps>li, .immersive-home .steps>li:first-child { padding:22px 0 0; border-top:1px solid #bdcfdb; border-right:0; }
- .immersive-home .step-number { font-size:28px; margin-bottom:18px; }
- .immersive-home .steps h3 { font-size:20px; }
- .immersive-home .steps p { font-size:16px; }
  .immersive-home .home-stories .case-rail { grid-auto-columns:87%; gap:17px; }
  .immersive-home .home-stories .case-photo { height:280px; }
  .immersive-home .home-stories .case-copy { padding:26px 23px; }
  .immersive-home .home-stories .case-copy blockquote, .immersive-home .home-stories .case-card:first-child blockquote { font-size:21px; }
  .reservation-banner-copy { padding:33px 23px; }
  .reservation-banner h2 { font-size:29px; }
- .immersive-home .news-grid { gap:23px; }
- .immersive-home .news-copy { padding:24px; }
- .immersive-home .news-copy h3 { font-size:23px; }
  .interior-page .interior-hero-grid { min-height:0; padding-bottom:26px; gap:29px; }
  .interior-page .interior-hero h1 { font-size:clamp(35px,9.2vw,46px); line-height:1.32; }
  .interior-page .interior-hero .interior-description { font-size:17px; }
 }
 @media(max-width:360px) {
- .immersive-home .steps { grid-template-columns:1fr; gap:22px; }
  .immersive-home .steps p br { display:none; }
  .immersive-home .film-bridge h2 { font-size:31px; }
- .immersive-home .cinematic-hero[data-hero="family-morning"] .cinema-city-links>a { padding:14px 10px; }
 }
 @media(prefers-reduced-motion:reduce) {
  .home-reveal.is-pending { opacity:1; transform:none; }
@@ -937,7 +923,6 @@ body [hidden] { display:none !important; }
 }
 .broadcast-feature:hover { border-color: #87a5b9; }
 .broadcast-feature:focus-visible { outline: 3px solid #2c6d96; outline-offset: 4px; }
-.news-section .broadcast-feature { margin-bottom: 24px; }
 .hero-notice .broadcast-feature { background: #fff; }
 .broadcast-feature-photo { position: relative; background: #e0e8ed; }
 .broadcast-feature-photo img {
@@ -992,8 +977,6 @@ body [hidden] { display:none !important; }
 .broadcast-video figcaption { margin-top: 10px; font-size: 14px; color: #536677; }
 @media (min-width: 761px) {
   .hero-notice .broadcast-feature { min-height: 222px; }
-  .news-section .broadcast-feature-copy { grid-template-columns: minmax(0, 1fr) auto; }
-  .news-section .broadcast-feature-action { grid-area: 1 / 2 / 4; align-self: center; margin-top: 0; }
 }
 @media print {
   .broadcast-video iframe { display: none; }
@@ -1040,8 +1023,6 @@ body [hidden] { display:none !important; }
 .immersive-home .quick-links > a > .icon:last-child { display: none; }
 .immersive-home .quick-links > a > span { min-width: 0; font-size: 17px; line-height: 1.45; word-break: keep-all; }
 .immersive-home .quick-links small { margin-top: 3px; color: #516772; font-size: 14px; line-height: 1.5; }
-.immersive-home .latest-notice { padding-block: 15px; }
-.immersive-home .latest-notice time { font-variant-numeric: tabular-nums; }
 .immersive-home .home-stories .case-read { margin-top: auto; }
 .immersive-home .home-stories .case-author { margin-bottom: 18px; }
 
@@ -1135,4 +1116,173 @@ body [hidden] { display:none !important; }
   .page-stories .story-feature-grid { align-items: stretch; }
   .page-stories .story-feature-image { aspect-ratio: 1.65; }
   .story-checklist-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+/* Consultation steps and corporate news on the homepage. */
+.immersive-home .process-section {
+  padding-block: clamp(48px, 6vw, 86px);
+  background: #eff5f3;
+  border-block: 1px solid #d8e5e0;
+}
+.process-preview {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  grid-template-areas: "heading steps" "photo steps";
+  gap: 22px clamp(28px, 6vw, 84px);
+  align-items: start;
+}
+.process-preview-heading { grid-area: heading; }
+.process-preview-heading h2 { margin-bottom: 14px; font-size: clamp(30px, 3.3vw, 46px); line-height: 1.35; }
+.process-preview-heading .text-link { min-height: 44px; }
+.process-preview-image {
+  grid-area: photo;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.15;
+  object-fit: cover;
+  object-position: center 54%;
+  border-radius: 9px;
+  background: #dce7e1;
+}
+.process-preview .steps {
+  grid-area: steps;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+.process-preview .steps > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 3px;
+  padding: 0 0 18px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.process-preview .steps > li:last-child { padding-bottom: 0; }
+.process-preview .steps > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 32px auto 0 17px;
+  width: 1px;
+  background: #b0cbc2;
+}
+.process-preview .step-number {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  margin: 0;
+  border: 1px solid #b9cec6;
+  border-radius: 50%;
+  background: #dfeee7;
+  color: #28554d;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.process-preview .steps :is(h3, p) { grid-column: 2; margin: 0; }
+.process-preview .steps h3 { font-size: clamp(18px, 1.7vw, 23px); line-height: 1.5; }
+.process-preview .steps p { color: #4b6268; font-size: 16px; line-height: 1.65; }
+
+.immersive-home .latest-notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 18px;
+  min-height: 60px;
+  padding-block: 8px;
+}
+.immersive-home .latest-notice > a { min-width: 0; min-height: 44px; gap: 10px; line-height: 1.5; }
+.immersive-home .latest-notice .icon { flex: none; }
+.immersive-home .latest-notice time { font-variant-numeric: tabular-nums; }
+
+.immersive-home .news-section { padding-block: clamp(48px, 6vw, 86px); }
+.home-news-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 5vw, 65px); align-items: start; }
+.home-news-lead {
+  display: block;
+  overflow: hidden;
+  border: 1px solid #d8e4e2;
+  border-radius: 9px;
+  background: #f5f8f7;
+  color: #1e3a48;
+}
+.home-news-lead > img { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: cover; background: #e4ecea; }
+.home-news-lead-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 15px; align-items: center; padding: 20px 22px; }
+.home-news-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: #526670; font-size: 14px; line-height: 1.5; }
+.home-news-meta > span { color: #2e6358; font-weight: 600; }
+.home-news-meta time { font-variant-numeric: tabular-nums; }
+.home-news-layout h3 { margin: 0; font-size: clamp(18px, 1.65vw, 25px); line-height: 1.45; letter-spacing: -.035em; }
+.home-news-lead-copy .icon { grid-row: 1 / 3; grid-column: 2; width: 20px; height: 20px; color: #416960; }
+.home-news-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid #3d6e67; }
+.home-news-list a {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding: 16px 38px 16px 3px;
+  border-bottom: 1px solid #d8e4e2;
+}
+.home-news-list .icon { position: absolute; right: 3px; top: calc(50% - 9px); width: 18px; height: 18px; color: #416960; }
+.home-news-action { color: #366358; font-size: 14px; font-weight: 600; }
+.home-news-layout a:is(:hover, :focus-visible) { background: #edf5f2; }
+.home-news-layout a:focus-visible { outline: 2px solid #37645d; outline-offset: 3px; }
+
+.entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 24px; }
+.entry-actions .button { min-height: 48px; padding: 12px 19px; gap: 15px; font-size: 16px; }
+.entry-actions .text-link { min-height: 44px; font-size: 16px; gap: 10px; }
+.page-reservation .entry-actions .reservation-hero-action { width: auto; max-width: none; margin: 0; gap: 20px; }
+
+/* Telephone links share the same touch targets across the public pages. */
+body:is(.immersive-home, .interior-page) .contact-section { padding-block: clamp(46px, 5.7vw, 82px); }
+.contact-section .contact-grid { gap: clamp(26px, 5vw, 76px); }
+.contact-section .contact-call { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px 10px; margin-top: 23px; }
+.contact-section .contact-call > span { grid-column: 1 / -1; margin: 0 0 2px; font-size: 15px; }
+.contact-section .contact-call > span:not(:first-child) { margin-top: 12px; }
+.contact-section .contact-call > a {
+  justify-content: space-between;
+  min-height: 49px;
+  padding: 7px 14px;
+  gap: 12px;
+  border: 1px solid #a9c1cc62;
+  border-radius: 6px;
+  background: #ffffff0b;
+  font-size: clamp(21px, 2vw, 27px);
+}
+.contact-section .contact-call > a:is(:hover, :focus-visible) { border-color: #a8c8cf; background: #ffffff1c; }
+.contact-section .contact-call > a > .icon { flex: none; width: 18px; height: 18px; }
+.contact-section .visit-card { padding: clamp(20px, 3vw, 39px); }
+.contact-section .visit-card dl > div { gap: 12px 22px; }
+
+@media (min-width: 1101px) {
+  .contact-section .contact-call { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 980px) {
+  .immersive-home .cinematic-hero[data-hero="family-morning"] .cinema-city-links > a {
+    justify-content: center; text-align: center; min-width: 0; min-height: 46px; padding: 8px 3px;
+    background: #1e3645; border: 1px solid #435968; border-radius: 5px;
+  }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .immersive-home .quick-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .immersive-home .quick-links > a:first-child { grid-column: span 2; border-radius: 9px 0 0 0; }
+  .immersive-home .quick-links > a:nth-child(2) { border-radius: 0 9px 0 0; }
+  .immersive-home .quick-links > a:nth-last-child(3) { border-radius: 0 0 0 9px; }
+  .immersive-home .quick-links > a:nth-last-child(2) { border-radius: 0; }
+}
+@media (max-width: 760px) {
+  .process-preview { grid-template-columns: minmax(0, 1fr); grid-template-areas: "heading" "steps" "photo"; gap: 22px; }
+  .process-preview-image { aspect-ratio: 2.5; }
+  .immersive-home .latest-notice { grid-template-columns: auto minmax(0, 1fr); gap: 9px; }
+  .immersive-home .latest-notice > a { font-size: 15px; }
+  .immersive-home .latest-notice .notice-label { font-size: 13px; white-space: nowrap; }
+  .home-news-layout { grid-template-columns: minmax(0, 1fr); }
+  .home-news-lead-copy { padding: 16px 17px; }
+  .home-news-list a { padding-block: 13px; }
+  .contact-section .visit-card > .button { min-height: 46px; }
 }

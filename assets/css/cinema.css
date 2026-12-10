@@ -109,32 +109,68 @@ html.cinema-running .cinematic-hero[data-motion-paused=true] .world-hero-shell *
 .cinema-overlay .cinema-subtitle { white-space:pre-line; font-size:18px; max-width:580px; }
 .cinema-overlay .cinema-chapter { letter-spacing:.03em; }
 .cinema-overlay .cinema-chapter>.cinema-chapter-title { letter-spacing:.03em; }
-.cinema-overlay .cinema-skip { border:1px solid #e5eaf04d; background:#0d203147; border-radius:4px; padding:12px 18px; }
-@media(max-width:980px) {
- .cinematic-hero[data-hero="family-morning"] { display:grid; grid-template-columns:minmax(0,1fr); min-height:0; }
- .cinematic-hero[data-hero="family-morning"] .world-hero-shell { display:contents; min-height:0; }
- .cinematic-hero[data-hero="family-morning"] .world-hero-copy { grid-row:1; width:calc(100% - 40px); max-width:640px; justify-self:center; margin:0; padding:48px 0 30px; transform:none; }
- .cinematic-hero[data-hero="family-morning"] h1 { font-size:clamp(35px,9.8vw,64px); line-height:1.24; }
- .cinematic-hero[data-hero="family-morning"] .world-eyebrow { font-size:15px; margin-bottom:24px; }
- .cinematic-hero[data-hero="family-morning"] .world-description { font-size:17px; margin-top:24px; }
- .cinematic-hero[data-hero="family-morning"] .world-actions { margin-top:25px; flex-wrap:wrap; gap:16px 22px; }
- .cinematic-hero[data-hero="family-morning"] .world-primary { padding:15px 19px; font-size:16px; gap:18px; }
- .cinematic-hero[data-hero="family-morning"] .world-secondary { font-size:16px; }
- .cinematic-hero[data-hero="family-morning"] .cinema-scene { grid-row:2; position:relative; inset:auto; width:100%; height:auto; aspect-ratio:1122 / 1402; }
- .cinematic-hero[data-hero="family-morning"] .cinema-city { width:100%; height:100%; object-fit:contain; animation:none; transform:none; }
- .cinematic-hero[data-hero="family-morning"] .cinema-scene::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(180deg,#102434,transparent 7%,transparent 94%,#102434); }
- .cinematic-hero[data-hero="family-morning"] .cinema-city-links { grid-row:3; position:relative; inset:auto; width:calc(100% - 40px); max-width:640px; justify-self:center; margin:22px 0 0; grid-template-columns:1fr; gap:0; }
- .cinematic-hero[data-hero="family-morning"] .world-bottom { grid-row:4; position:relative; inset:auto; width:calc(100% - 40px); max-width:640px; justify-self:center; padding-top:22px; margin:22px 0 26px; display:flex; flex-wrap:wrap; gap:12px; }
- .cinematic-hero[data-hero="family-morning"] .world-scroll { font-size:12px; }
- .cinematic-hero[data-hero="family-morning"] .world-controls { width:auto; flex-wrap:wrap; gap:16px; }
+.cinema-overlay button.cinema-skip { min-height:44px; border:1px solid #f3e8cf; background:#f3e8cf; color:#263f3e; border-radius:6px; padding:11px 16px; font-weight:600; }
+.cinema-overlay button.cinema-skip:hover { background:#fff7e3; }
+.cinema-overlay button.cinema-skip > span { color: inherit; }
+@media (max-width: 980px) {
+  .cinematic-hero[data-hero="family-morning"] { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .cinematic-hero[data-hero="family-morning"] .world-hero-shell { display: contents; min-height: 0; }
+  .cinematic-hero[data-hero="family-morning"] .world-hero-copy {
+    grid-row: 1; width: calc(100% - 40px); max-width: 640px;
+    justify-self: center; margin: 0; padding: 30px 0 24px; transform: none;
+  }
+  .cinematic-hero[data-hero="family-morning"] h1 { font-size: clamp(34px, 9.3vw, 55px); line-height: 1.22; }
+  .cinematic-hero[data-hero="family-morning"] .world-eyebrow { font-size: 14px; margin-bottom: 15px; }
+  .cinematic-hero[data-hero="family-morning"] .world-description { font-size: 17px; margin-top: 16px; }
+  .cinematic-hero[data-hero="family-morning"] .world-actions { margin-top: 21px; flex-wrap: wrap; gap: 10px 17px; }
+  .cinematic-hero[data-hero="family-morning"] .world-primary { min-height: 48px; padding: 12px 15px; font-size: 16px; gap: 12px; }
+  .cinematic-hero[data-hero="family-morning"] .world-secondary { min-height: 44px; font-size: 16px; }
+  .cinematic-hero[data-hero="family-morning"] .cinema-scene {
+    grid-row: 2; position: relative; inset: auto; width: 100%; height: clamp(210px, 66vw, 365px);
+  }
+  .cinematic-hero[data-hero="family-morning"] .cinema-city { width: 100%; height: 100%; object-fit: cover; object-position: center 16%; animation: none; transform: none; }
+  .cinematic-hero[data-hero="family-morning"] .cinema-scene::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, #102434 0%, transparent 12%, transparent 85%, #102434);
+  }
+  .cinematic-hero[data-hero="family-morning"] .cinema-city-links {
+    grid-row: 3; position: relative; inset: auto; width: calc(100% - 40px); max-width: 780px;
+    justify-self: center; margin: 4px 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+  }
+  .cinematic-hero[data-hero="family-morning"] .cinema-city-links > a > span:last-child { font-size: clamp(13px, 3.7vw, 17px); }
+  .cinematic-hero[data-hero="family-morning"] .cinema-city-links :is(.cinema-link-number, small, .icon) { display: none; }
+  .cinematic-hero[data-hero="family-morning"] .world-bottom {
+    grid-row: 4; position: relative; inset: auto; width: calc(100% - 40px); max-width: 780px;
+    justify-self: center; padding-top: 2px; margin: 4px 0 6px; display: flex; flex-wrap: wrap; gap: 0 14px; border-top: 0;
+  }
+  .cinematic-hero[data-hero="family-morning"] .world-scroll { font-size: 13px; min-height: 44px; }
+  .cinematic-hero[data-hero="family-morning"] .world-controls { width: auto; flex-wrap: wrap; gap: 0 12px; }
+  .cinematic-hero[data-hero="family-morning"] .world-controls button { min-height: 44px; font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .cinematic-hero[data-hero="family-morning"] .world-description br { display: none; }
+  .cinematic-hero[data-hero="family-morning"] .world-actions { gap: 8px 10px; }
+  .cinematic-hero[data-hero="family-morning"] :is(.world-primary, .world-secondary) { font-size: 15px; }
+  .cinematic-hero[data-hero="family-morning"] .world-primary { padding-inline: 12px; gap: 8px; }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .cinematic-hero[data-hero="family-morning"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cinematic-hero[data-hero="family-morning"] .world-hero-copy { grid-column: 1; align-self: center; padding-block: 34px; }
+  .cinematic-hero[data-hero="family-morning"] h1 { font-size: clamp(35px, 5.3vw, 55px); }
+  .cinematic-hero[data-hero="family-morning"] .cinema-scene { grid-row: 1; grid-column: 2; height: 100%; min-height: 380px; }
+  .cinematic-hero[data-hero="family-morning"] .cinema-scene::after { background: linear-gradient(90deg, #102434 0%, transparent 18%); }
+  .cinematic-hero[data-hero="family-morning"] :is(.cinema-city-links, .world-bottom) { grid-column: 1 / -1; }
+  .cinematic-hero[data-hero="family-morning"] .cinema-city-links { grid-row: 2; margin-top: 12px; }
+  .cinematic-hero[data-hero="family-morning"] .world-bottom { grid-row: 3; }
 }
 @media(max-width:760px) {
  .cinema-overlay .cinema-caption { left:24px; right:24px; bottom:max(145px,19svh); }
  .cinema-overlay .cinema-sentence { font-size:clamp(30px,8.2vw,41px); line-height:1.4; }
  .cinema-overlay .cinema-subtitle,.cinema-overlay[data-chapter="5"] .cinema-subtitle { font-size:16px; line-height:1.8; max-width:340px; letter-spacing:-.01em; }
- .cinema-overlay .cinema-intro-note { max-width:120px; }
+ .cinema-overlay .cinema-intro-note { display:none; }
+ .cinema-overlay .cinema-intro-bottom { justify-content:flex-end; }
  .cinema-overlay .cinema-intro-bottom>div { gap:12px; }
- .cinema-overlay .cinema-skip { padding:12px; }
+ .cinema-overlay button.cinema-skip { padding-inline:12px; }
 }
 @media(max-height:540px) and (max-width:980px) {
  .cinema-overlay .cinema-caption { bottom:94px; }
