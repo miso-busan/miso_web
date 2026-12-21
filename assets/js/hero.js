@@ -238,7 +238,6 @@
     const focusInIntro = overlay.contains(document.activeElement);
     overlay.hidden=true;lock(false);scene.append(canvas);resetSize=true;
     hero.dataset.cinema='ready';
-    try{localStorage.setItem('miso-morning-film-20261028',String(Date.now()));}catch{}
     updateButtons();render();start();
     if (restoreFocus && focusInIntro) {
       const target = savedFocus && savedFocus.isConnected && savedFocus !== document.body
@@ -329,9 +328,10 @@
   document.body.classList.toggle('is-scrolled',scrollY>60);updateButtons();
   async function init() {
     if(reduced.matches){hero.dataset.cinema='ready';hero.dataset.renderer='reduced';replay.hidden=true;return;}
-    let seen=false;try{const saved=Number(localStorage.getItem('miso-morning-film-20261028'));seen=saved>0&&Date.now()-saved<7*86400000;}catch{}
-    const explicit=new URLSearchParams(location.search).get('intro')==='1';
-    const wanted=(!seen||explicit)&&!location.hash;
+    // A refresh always replays the film. Direct links still open their destination.
+    const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    const initialHash = location.hash;
+    const wanted = reload || !initialHash || initialHash === '#top';
     const initialShots=wanted?prepareOpening():null;
     try{
       hero.dataset.renderer='loading';await image.decode();
@@ -340,10 +340,14 @@
       if(initialShots&&!await initialShots){replay.hidden=true;hero.dataset.renderer='webgl';finish();return;}
       hero.dataset.renderer='webgl';
     }catch(error){console.warn('Cinematic opening: using the still image.',error.message);fallback();return;}
-    // Don't interrupt deep links or returning visitors. The replay control remains available.
-    if(wanted&&!location.hash&&scrollY<40&&!document.hidden) {
-      begin();
-    } else {finish();}
+    if (wanted && location.hash === initialHash) begin();
+    else finish();
   }
+  // Restoring the homepage from the back/forward cache does not run init again.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || (location.hash && location.hash !== '#top')) return;
+    if (intro) finish();
+    begin();
+  });
   init();
 })();
