@@ -174,8 +174,6 @@ html.cinema-running:has(.cinematic-hero[data-cinema=landing]) .company-quick-bar
   line-height: 1.48;
 }
 .cinema-line { display: block; }
-.cinema-overlay[data-chapter="1"] .cinema-sentence { font-size: clamp(44px, min(5.35vw, 9.6vh), 96px); }
-.cinema-overlay[data-chapter="3"] .cinema-sentence { margin-left: -.34em; }
 .cinema-intro-bottom {
   position: absolute;
   left: max(var(--inset), env(safe-area-inset-left));
@@ -231,7 +229,6 @@ html.cinema-running:has(.cinematic-hero[data-cinema=landing]) .company-quick-bar
   .cinema-signature { gap: 10px; font-size: 13px; margin-bottom: 14px; }
   .cinema-signature::before { width: 24px; }
   .cinema-sentence { font-size: min(7.3vw, 38px); }
-  .cinema-overlay[data-chapter="1"] .cinema-sentence { font-size: min(9.7vw, 52px); }
   .cinema-intro-bottom { gap: 10px; bottom: max(6svh, env(safe-area-inset-bottom), 24px); }
   .cinema-intro-bottom button { height: 44px; font-size: 14px; }
   .cinema-intro-pause { width: 44px; }
@@ -244,7 +241,6 @@ html.cinema-running:has(.cinematic-hero[data-cinema=landing]) .company-quick-bar
 @media (max-height: 540px) {
   .cinema-caption { bottom: max(90px, 22svh); }
   .cinema-sentence { font-size: min(6.7vw, 7.5vh); }
-  .cinema-overlay[data-chapter="1"] .cinema-sentence { font-size: min(9vw, 10vh); }
   .cinema-signature { font-size: 13px; margin-bottom: 6px; }
   .cinema-intro-bottom { bottom: max(7.5svh, env(safe-area-inset-bottom)); }
 }

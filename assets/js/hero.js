@@ -19,10 +19,10 @@
   const sentence=caption.querySelector('.cinema-sentence');
   const progress=overlay.querySelector('.cinema-progress');
   const chapters=[
-    ['어느 빵집의 아침'],
-    ['재료비에 임대료까지,','계산이 길어집니다.'],
-    ['“엄마, 다녀올게!”'],
-    ['매일 문을 여는 당신 곁에','미소금융이 있습니다.'],
+    ['작은 가게 하나에,','한 가족의 삶이 있습니다.'],
+    ['쉽지 않은 날에도,','포기하지 않는 당신.'],
+    ['사랑하는 사람들과','오래 웃으며 살 수 있도록.'],
+    ['가게를 이어갈 힘,','미소금융이 보태겠습니다.'],
     [] // The homepage headline completes the story.
   ];
   const segments=chapters.map(()=>progress.appendChild(document.createElement('span')));
