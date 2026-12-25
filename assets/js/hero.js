@@ -15,28 +15,30 @@
   document.body.append(overlay);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  const DURATION = 24;
-  const HANDOFF = 23;
+  const filmFrame=overlay.querySelector('.cinema-frame');
+  const sentence=caption.querySelector('.cinema-sentence');
+  const progress=overlay.querySelector('.cinema-progress');
+  const chapters=[
+    ['어느 빵집의 아침'],
+    ['재료비에 임대료까지,','계산이 길어집니다.'],
+    ['“엄마, 다녀올게!”'],
+    ['매일 문을 여는 당신 곁에','미소금융이 있습니다.'],
+    [] // The homepage headline completes the story.
+  ];
+  const segments=chapters.map(()=>progress.appendChild(document.createElement('span')));
+  const BEAT=4, DURATION=chapters.length*BEAT, HANDOFF=DURATION-1.9;
   const stills = [image, image, image, image, image];
   let renderer = null, frame = 0, last = 0, nextPaint = 0, clock = 0, introTime = 0;
   let intro = false, paused = reduced.matches, visible = true, chapter = -1;
   let x = 0, y = 0, targetX = 0, targetY = 0, savedFocus = null;
   let touchStart = null, resetSize = true, openingLoad = null, openingVariant = null, preparing = false;
   const inertStates = new Map();
-  const chapters = [
-    {number:'01', title:'', lines:['작은 가게 하나에,','한 가족의 삶이 있습니다.'], subtitle:'', start:.7, end:3.95},
-    {number:'02', title:'', lines:['쉽지 않은 날에도,','포기하지 않는 당신.'], subtitle:'', start:5.15, end:8.95},
-    {number:'03', title:'', lines:['사랑하는 사람들과','오래 웃으며 살 수 있도록.'], subtitle:'', start:10.2, end:13.75},
-    {number:'04', title:'', lines:['가게를 이어갈 힘,','미소금융이 보태겠습니다.'], subtitle:'', start:15.05, end:18.5},
-    {number:'05', title:'', lines:['당신의 시작에,','미소를 더합니다.'], subtitle:'미소금융부산중구법인', start:19.8, end:23.6}
-  ];
 
   const clamp = value => Math.max(0,Math.min(1,value));
   const smooth = value => {const n=clamp(value);return n*n*(3-2*n);};
-  const ease = value => 1-Math.pow(1-clamp(value),3);
+  const mix = (a,b,p) => a+(b-a)*p;
 
-  // Three art-directed brand stills, not documentary customer photographs.
-  // One coherent morning: unlock, reflect, send a daughter to school, then return to work.
+  // Brand photography follows one morning from unlocking the shop to serving bread.
   function createRenderer() {
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});
     if(!gl)throw new Error('WebGL unavailable');
@@ -48,83 +50,72 @@
       #endif
       varying vec2 vUV;
       uniform sampler2D uPicture,uFirst,uQuiet,uFarewell,uWork;
-      uniform vec2 uResolution,uImage,uFirstSize,uQuietSize,uFarewellSize,uWorkSize,uPointer,uCoverFocus;uniform float uIntro,uTime,uCompact;
-      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-      vec3 shot(sampler2D source,vec2 dimensions,vec2 centre,float zoom,float blur,float fitMode){
-        float aspect=uResolution.x/uResolution.y,imageAspect=dimensions.x/dimensions.y;
-        bool fit=fitMode>.5;
-        vec2 crop=fit?vec2(max(1.,aspect/imageAspect),max(1.,imageAspect/aspect)):vec2(min(1.,aspect/imageAspect),min(1.,imageAspect/aspect));
-        if(fit){if(aspect<imageAspect){crop=vec2(.8,.8*imageAspect/aspect);centre=vec2(.56,.5);}else{centre=vec2(.5);}zoom=1.;}else{vec2 halfCrop=crop*.5/zoom;centre=clamp(centre,halfCrop+vec2(.002),vec2(.998)-halfCrop);}
-        vec2 raw=(vUV-.5)*crop/zoom+centre,uv=clamp(raw,vec2(.002),vec2(.998));
-        vec3 colour=texture2D(source,uv).rgb;
-        if(blur>.05){vec2 spread=crop/zoom*blur/uResolution;colour=colour*.4+(texture2D(source,uv+vec2(spread.x,0.)).rgb+texture2D(source,uv-vec2(spread.x,0.)).rgb+texture2D(source,uv+vec2(0.,spread.y)).rgb+texture2D(source,uv-vec2(0.,spread.y)).rgb)*.15;}
-        float inside=fit?step(0.,raw.x)*step(raw.x,1.)*step(0.,raw.y)*step(raw.y,1.):1.;
-        return mix(vec3(.022,.041,.06),colour,inside);
+      uniform vec2 uResolution,uImage,uFirstSize,uQuietSize,uFarewellSize,uWorkSize,uPointer,uCoverFocus;
+      uniform float uBeat,uTime,uLanding;
+
+      vec2 cropSize(vec2 size,float aspect,float zoom){
+        float ratio=aspect*size.y/size.x;
+        return min(vec2(1.),vec2(ratio,1./ratio))/zoom;
       }
-      vec3 familyScene(float t){
-        float aspect=uResolution.x/uResolution.y,imageAspect=uImage.x/uImage.y;
-        float travel=smoothstep(18.65,23.1,t),settled=smoothstep(21.5,24.,t);
-        bool portrait=imageAspect<1.2;
-        vec2 crop=vec2(min(1.,aspect/imageAspect),min(1.,imageAspect/aspect));
-        float zoom=mix(1.12,1.018,travel)+sin(uTime*.065)*.002*settled;
-        vec2 centre=mix(vec2(.54,.5),vec2(.5,.5),travel);
-        if(portrait){
-          // Match the CSS crop after the full-screen opening.
-          float photoTop=t>=24.?uCoverFocus.y:.16;
-          centre=vec2(.5,1.-crop.y*.5-(1.-crop.y)*photoTop);
-          zoom=1.;
+      // Track the hands and faces inside the visible part of each photograph.
+      vec3 shot(sampler2D source,vec2 size,vec2 uv,float aspect,vec2 centre,float zoom){
+        vec2 crop=cropSize(size,aspect,zoom);
+        centre=clamp(centre,crop*.5,1.-crop*.5);
+        return texture2D(source,(uv-.5)*crop+centre).rgb;
+      }
+      vec3 cover(vec2 uv,float aspect){
+        bool portrait=uImage.x<uImage.y;
+        float pullback=smoothstep(3.88,5.,uBeat);
+        float zoom=portrait?1.:1.018+sin(uTime*.065)*.002;
+        vec2 crop=cropSize(uImage,aspect,zoom+.065*(1.-pullback));
+        // CSS object-position is measured from the top, textures from the bottom.
+        vec2 focus=mix(portrait?vec2(.54,.84):vec2(.55,.6),vec2(uCoverFocus.x,1.-uCoverFocus.y),uLanding);
+        vec2 sampleUV=uv*crop+(1.-crop)*focus;
+        if(!portrait){
+          float depth=1.-uv.y;
+          sampleUV+=uPointer*vec2(.0035,.002)*depth*depth*uLanding;
+          sampleUV.x+=sin(uTime*.045)*.0012*uLanding;
         }
-        // In the settled cover the wide photo is cropped toward the baker.
-        // Keep the original full-viewport framing throughout the opening film.
-        if(!portrait && t>=24.) centre.x=.5+(uCoverFocus.x-.5)*(1.-crop.x/zoom);
-        vec2 uv=(vUV-.5)*crop/zoom+centre;
-        float contained=1.;
-        if(portrait&&t<24.){
-          // Show both faces in the portrait finale rather than cropping either person.
-          vec2 fit=vec2(max(1.,aspect/imageAspect),max(1.,imageAspect/aspect));
-          vec2 focus=vec2(.5);
-          if(aspect<imageAspect){fit=vec2(.83,.83*imageAspect/aspect);focus=vec2(.56,.5);}
-          uv=(vUV-.5)*fit+focus;
-          contained=smoothstep(-.005,.005,uv.x)*(1.-smoothstep(.995,1.005,uv.x))*smoothstep(-.005,.005,uv.y)*(1.-smoothstep(.995,1.005,uv.y));
-        }else if(!portrait){
-          uv+=uPointer*vec2(.0035,.002)*pow(1.-vUV.y,2.)*settled;
-          uv.x+=sin(uTime*.045)*.0012*settled;
-        }
-        vec3 picture=texture2D(uPicture,clamp(uv,vec2(.002),vec2(.998))).rgb;
-        float left=1.-smoothstep(.12,.63,vUV.x);
-        float shade=t>=24. ? 0. : mix(left*.57,.025,uCompact)*settled;
-        picture=mix(picture,vec3(.042,.078,.108),shade);
-        return mix(vec3(.028,.055,.075),picture,contained);
+        return texture2D(uPicture,sampleUV).rgb;
       }
       void main(){
-        float t=uIntro,aspect=uResolution.x/uResolution.y;
-        vec3 picture;
-        if(t>=24.){picture=familyScene(t);}else{
-          float cut1=smoothstep(4.05,4.95,t),cut2=smoothstep(9.1,10.,t),cut3=smoothstep(13.9,14.8,t),cut4=smoothstep(18.65,19.6,t);
-          vec3 first=vec3(0.),quiet=vec3(0.),farewell=vec3(0.),work=vec3(0.),wide=vec3(0.);
-          float m1=smoothstep(0.,4.95,t),m2=smoothstep(4.05,10.,t),m3=smoothstep(9.1,14.8,t),m4=smoothstep(13.9,19.6,t);
-          if(cut1<1.){
-            // Keep the focal point inside the available crop throughout the move.
-            float firstAspect=uFirstSize.x/uFirstSize.y,firstZoom=mix(1.075,1.025,m1);
-            vec2 firstCrop=vec2(min(1.,aspect/firstAspect),min(1.,firstAspect/aspect));
-            vec2 firstCentre=vec2(.5)+vec2(.12,0.)*(vec2(1.)-firstCrop/firstZoom);
-            first=shot(uFirst,uFirstSize,firstCentre,firstZoom,1.5*(1.-smoothstep(.2,1.4,t)),0.);
-          }
-          if(cut1>0.&&cut2<1.){vec2 centre=mix(vec2(.67,.49),vec2(.70,.5),m2);centre.x=mix(centre.x,.70,uCompact);quiet=shot(uQuiet,uQuietSize,centre,mix(1.12,1.025,m2),1.6*(1.-smoothstep(4.3,5.5,t)),0.);}
-          if(cut2>0.&&cut3<1.){float fit=uFarewellSize.x/uFarewellSize.y<1.2?1.:0.;farewell=shot(uFarewell,uFarewellSize,vec2(.54,.49),mix(1.045,1.005,m3),1.8*(1.-smoothstep(9.25,10.6,t)),fit);}
-          if(cut3>0.&&cut4<1.){vec2 centre=mix(vec2(.65,.49),vec2(.68,.50),m4);centre.x=mix(centre.x,.70,uCompact);work=shot(uWork,uWorkSize,centre,mix(1.12,1.025,m4),2.2*(1.-smoothstep(14.,15.3,t)),0.);}
-          if(cut4>0.)wide=familyScene(t);
-          picture=mix(mix(mix(mix(first,quiet,cut1),farewell,cut2),work,cut3),wide,cut4);
-          float beam=exp(-pow((vUV.x+vUV.y*.55-1.14)*3.6,2.));
-          picture+=vec3(.022,.015,.006)*beam*smoothstep(9.2,11.2,t)*(1.-smoothstep(21.,23.,t));
-          picture=mix(vec3(.02,.035,.05),picture,smoothstep(.12,1.45,t));
-          float bars=.068*(1.-smoothstep(22.3,24.,t));
-          float film=smoothstep(bars,bars+.004,vUV.y)*(1.-smoothstep(1.-bars-.004,1.-bars,vUV.y));
-          picture=mix(vec3(.02,.035,.05),picture,film);
+        float t=uBeat,aspect=uResolution.x/uResolution.y;
+        if(t>=5.){gl_FragColor=vec4(cover(vUV,aspect),1.);return;}
+
+        // Open the matte before moving the frame, keeping the photo proportional.
+        float bars=mix(clamp(.5-aspect,.0,.15),.055,smoothstep(1.,1.45,aspect));
+        bars*=1.-smoothstep(3.87,4.48,t);
+        float height=1.-2.*bars;
+        vec2 uv=vec2(vUV.x,(vUV.y-.5)/height+.5);
+        aspect/=height;
+        float c1=smoothstep(.88,1.12,t),c2=smoothstep(1.88,2.12,t);
+        float c3=smoothstep(2.88,3.12,t),c4=smoothstep(3.88,4.12,t);
+        vec3 picture=vec3(0.);
+        if(c1<1.){
+          float p=smoothstep(0.,1.12,t);
+          picture=shot(uFirst,uFirstSize,uv,aspect,vec2(.612+.018*p,.50),mix(1.02,1.10,p));
         }
-        float vignette=1.-smoothstep(.38,1.12,length(vUV-.5))*.10;picture*=vignette;
-        picture+=(hash(vUV*uResolution+floor(uTime*24.))-.5)*.007;
-        gl_FragColor=vec4(picture,1.);
+        if(c1>0. && c2<1.){
+          float p=smoothstep(.88,2.12,t);
+          vec3 quiet=shot(uQuiet,uQuietSize,uv,aspect,vec2(.685-.022*p,.55),mix(1.08,1.015,p));
+          picture=mix(picture,quiet,c1);
+        }
+        if(c2>0. && c3<1.){
+          float p=smoothstep(1.88,3.12,t);
+          vec3 farewell=shot(uFarewell,uFarewellSize,uv,aspect,vec2(.545,.56),mix(1.045,1.,p));
+          picture=mix(picture,farewell,c2);
+        }
+        if(c3>0. && c4<1.){
+          float p=smoothstep(2.88,4.12,t);
+          vec3 work=shot(uWork,uWorkSize,uv,aspect,vec2(.70+.025*p,.565),mix(1.02,1.095,p));
+          picture=mix(picture,work,c3);
+        }
+        if(c4>0.)picture=mix(picture,cover(uv,aspect),c4);
+
+        float vignette=smoothstep(.26,.74,length(uv-.5))*(1.-c4);
+        picture*=1.-.23*vignette;
+        float gate=smoothstep(bars-.001,bars+.001,min(vUV.y,1.-vUV.y));
+        gl_FragColor=vec4(mix(vec3(.045,.058,.056),picture,gate*smoothstep(0.,.23,t)),1.);
       }`;
 
     const shader=(type,source)=>{const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error('Opening shader unavailable');return sh;};
@@ -141,21 +132,46 @@
       else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,picture);
     }
     stills.forEach((picture,index)=>upload(index,picture));
-    const uniforms=Object.fromEntries(['uPicture','uFirst','uQuiet','uFarewell','uWork','uResolution','uImage','uFirstSize','uQuietSize','uFarewellSize','uWorkSize','uPointer','uCoverFocus','uIntro','uTime','uCompact'].map(n=>[n,gl.getUniformLocation(program,n)]));
+    const uniforms=Object.fromEntries(['uPicture','uFirst','uQuiet','uFarewell','uWork','uResolution','uImage','uFirstSize','uQuietSize','uFarewellSize','uWorkSize','uPointer','uCoverFocus','uBeat','uTime','uLanding'].map(n=>[n,gl.getUniformLocation(program,n)]));
     const attribute=gl.getAttribLocation(program,'aPosition');
-    let focusX=.5,focusY=.5;
+    let focusX=.5,focusY=.5,bounds,destination,corners;
     function size(){
       const [horizontal,vertical]=getComputedStyle(image).objectPosition.split(' ');
       const fraction=part=>part?.endsWith('%') ? parseFloat(part)/100 : .5;
       focusX=fraction(horizontal);focusY=fraction(vertical);
-      const bounds=intro?{width:innerWidth,height:innerHeight}:scene.getBoundingClientRect();const ratio=Math.min(devicePixelRatio||1,innerWidth<761?1:1.25);canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);gl.viewport(0,0,canvas.width,canvas.height);resetSize=false;}
+      destination=scene.getBoundingClientRect();
+      bounds=intro?overlay.getBoundingClientRect():destination;
+      if(intro){
+        const style=getComputedStyle(scene.parentElement);
+        corners=['TopLeft','TopRight','BottomRight','BottomLeft'].map(key=>parseFloat(style['border'+key+'Radius']));
+      }
+      const ratio=Math.min(devicePixelRatio||1,innerWidth<761?1:1.25);
+      canvas.width=Math.round(bounds.width*ratio);canvas.height=Math.round(bounds.height*ratio);
+      gl.viewport(0,0,canvas.width,canvas.height);
+      resetSize=false;
+    }
+    function placeFrame(p){
+      // Change the viewing rectangle, not the GPU buffer, on each animation frame.
+      // The shader uses the same dimensions so the photo never stretches.
+      const width=mix(bounds.width,destination.width,p);
+      const height=mix(bounds.height,destination.height,p);
+      filmFrame.style.width=width+'px';
+      filmFrame.style.height=height+'px';
+      filmFrame.style.transform='translate3d('+destination.left*p+'px,'+destination.top*p+'px,0)';
+      filmFrame.style.borderRadius=corners.map(radius=>radius*p+'px').join(' ');
+      return {width,height};
+    }
     return{setShot(index,picture){stills[index]=picture;upload(index,picture);},draw(t,time,px,py){
       if(resetSize)size();gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(attribute);gl.vertexAttribPointer(attribute,2,gl.FLOAT,false,0,0);
       textures.forEach((texture,index)=>{gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,texture);});
       gl.uniform1i(uniforms.uPicture,0);gl.uniform1i(uniforms.uFirst,1);gl.uniform1i(uniforms.uQuiet,2);gl.uniform1i(uniforms.uFarewell,3);gl.uniform1i(uniforms.uWork,4);
-      gl.uniform2f(uniforms.uResolution,canvas.width,canvas.height);gl.uniform1f(uniforms.uCompact,innerWidth<981?1:0);
+      const arrival=clamp((t-HANDOFF)/(DURATION-HANDOFF));
+      const p=1-Math.pow(1-arrival,3)*(1+3*arrival);
+      const view=intro&&p>0?placeFrame(p):bounds;
+      gl.uniform2f(uniforms.uResolution,view.width,view.height);
+      gl.uniform1f(uniforms.uLanding,p);
       ['uImage','uFirstSize','uQuietSize','uFarewellSize','uWorkSize'].forEach((name,index)=>gl.uniform2f(uniforms[name],stills[index].naturalWidth,stills[index].naturalHeight));
-      gl.uniform2f(uniforms.uCoverFocus,focusX,focusY);gl.uniform2f(uniforms.uPointer,px,py);gl.uniform1f(uniforms.uIntro,t);gl.uniform1f(uniforms.uTime,time);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      gl.uniform2f(uniforms.uCoverFocus,focusX,focusY);gl.uniform2f(uniforms.uPointer,px,py);gl.uniform1f(uniforms.uBeat,t/BEAT);gl.uniform1f(uniforms.uTime,time);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     }};
   }
 
@@ -176,38 +192,47 @@
     motion.setAttribute('aria-label',paused?'첫 화면 움직임 재생':'첫 화면 움직임 멈추기');
     motion.querySelector('.motion-label').textContent=paused?'움직임 재생':'움직임 멈추기';
     motion.querySelector('[aria-hidden]').textContent=paused?'▷':'Ⅱ';
-    introPause.textContent=paused?'▷':'Ⅱ';
+    introPause.setAttribute('aria-pressed',String(paused));
     introPause.setAttribute('aria-label',paused?'오프닝 재생':'오프닝 멈추기');
   }
   function stopFrame(){cancelAnimationFrame(frame);frame=0;last=0;nextPaint=0;}
-  function start(){if(!frame&&!paused&&!document.hidden&&(intro||visible)&&renderer)frame=requestAnimationFrame(tick);}
+  function start(){if(!frame&&!paused&&!document.hidden&&(intro||(visible&&overlay.hidden))&&renderer)frame=requestAnimationFrame(tick);}
   function render(){if(renderer)renderer.draw(intro?introTime:DURATION,clock,x,y);}
-  function setChapter(next) {
-    if(next===chapter)return;chapter=next;overlay.dataset.chapter=String(next+1);
-    const current=chapters[next];
-    caption.querySelector('.cinema-chapter-number').textContent=current.number;
-    caption.querySelector('.cinema-chapter-title').textContent=current.title;
-    caption.querySelector('.cinema-subtitle').textContent=current.subtitle;
-    caption.querySelector('.cinema-sentence').replaceChildren(...current.lines.map((text,index)=>{
-      const line=document.createElement('span'),words=document.createElement('span');line.className='cinema-line';
-      if(next===chapters.length-1&&index===1){const accent=document.createElement('em');accent.textContent='미소';words.append(accent,document.createTextNode('를 더합니다.'));}
-      else words.textContent=text;
-      line.append(words);return line;
-    }));
-  }
   function updateIntro() {
-    setChapter(introTime<4.5?0:introTime<9.55?1:introTime<14.35?2:introTime<19.15?3:4);
-    const current=chapters[chapter],out=1-smooth((introTime-current.end+.45)/.45);
-    caption.querySelector('.cinema-chapter').style.opacity=String(ease((introTime-current.start)/.65)*out);
-    caption.querySelectorAll('.cinema-line>span').forEach((words,index)=>{
-      const reveal=ease((introTime-current.start-index*.14)/.8);
-      words.style.transform=`translate3d(0,${(1-reveal)*110}%,0)`;
-      words.style.opacity=String(reveal*out);
-    });
-    const subtitle=caption.querySelector('.cinema-subtitle'),reveal=ease((introTime-current.start-.4)/.75);
-    subtitle.style.opacity=String(reveal*out);subtitle.style.transform=`translate3d(0,${(1-reveal)*12}px,0)`;
-    overlay.querySelector('.cinema-progress>span').style.transform=`scaleX(${clamp(introTime/DURATION)})`;
-    overlay.style.setProperty('--intro-shade',String(1-smooth((introTime-22.3)/1.7)*.7));
+    const beat=introTime/BEAT;
+    const next=Math.min(Math.floor(beat),chapters.length-1);
+    const age=introTime-next*BEAT;
+    if(next!==chapter){
+      chapter=next;overlay.dataset.chapter=String(chapter+1);
+      sentence.replaceChildren(...chapters[chapter].map(text=>{
+        const line=document.createElement('span');
+        line.className='cinema-line';line.textContent=text;
+        return line;
+      }));
+      segments.forEach((segment,i)=>segment.style.setProperty('--played',i<chapter?1:0));
+    }
+    const exit=smooth((age-BEAT+.88)/.65);
+    caption.style.opacity=String(1-exit);
+    for(let i=0;i<sentence.children.length;i++){
+      const line=sentence.children[i];
+      const enter=smooth((age-(chapter===0 ? .43 : .16)-i*.2)/.8);
+      line.style.opacity=String(enter);
+      line.style.transform='translateY('+((1-enter)*.32-exit*.08)+'em)';
+    }
+    segments[chapter].style.setProperty('--played',clamp(age/BEAT));
+    if(beat<3.75)return;
+    overlay.style.setProperty('--shade',1-smooth((beat-3.84)/.73));
+    overlay.style.setProperty('--controls',1-smooth((introTime-HANDOFF+.5)/.65));
+    if(introTime>=HANDOFF){
+      if(hero.dataset.cinema!=='landing'){
+        hero.dataset.cinema='landing';
+        resetSize=true;
+      }
+      const arrival=(introTime-HANDOFF)/(DURATION-HANDOFF);
+      overlay.style.setProperty('--paper',1-smooth((arrival-.26)/.5));
+      hero.style.setProperty('--title-in',smooth((arrival-.48)/.38));
+      hero.style.setProperty('--details-in',smooth((arrival-.62)/.34));
+    }
   }
   function loadStill(path) {
     return new Promise(resolve=>{
@@ -233,31 +258,47 @@
     return openingLoad;
   }
 
+  function showOpening(returnTo){
+    savedFocus=returnTo;
+    filmFrame.removeAttribute('style');overlay.removeAttribute('style');
+    overlay.hidden=false;lock(true);overlay.focus({preventScroll:true});
+  }
   function finish(restoreFocus=false) {
     intro=false;introTime=DURATION;hero.dataset.introTime=String(DURATION);
     const focusInIntro = overlay.contains(document.activeElement);
-    overlay.hidden=true;lock(false);scene.append(canvas);resetSize=true;
+    const autoEnd=document.activeElement===overlay;
+    overlay.hidden=true;overlay.removeAttribute('aria-busy');
+    lock(false);scene.append(canvas);resetSize=true;
     hero.dataset.cinema='ready';
+    hero.style.removeProperty('--title-in');hero.style.removeProperty('--details-in');
     updateButtons();render();start();
     if (restoreFocus && focusInIntro) {
       const target = savedFocus && savedFocus.isConnected && savedFocus !== document.body
         ? savedFocus
-        : hero.querySelector('.world-primary');
+        : hero.querySelector(autoEnd?'h1':'.world-primary');
       target.focus({ preventScroll: true });
     }
   }
   async function begin(returnTo=document.activeElement) {
     if(!renderer||reduced.matches||intro||preparing)return;
+    const loading=!overlay.hidden;
     preparing=true;replay.disabled=true;replay.setAttribute('aria-busy','true');
     const ready=await prepareOpening();
     preparing=false;replay.disabled=false;replay.removeAttribute('aria-busy');
-    if(!renderer||reduced.matches)return;
-    if(!ready){replay.hidden=true;return;}
-    // Capture the return target before disabling the replay button blurs it.
-    savedFocus=returnTo;window.scrollTo({top:0,behavior:'instant'});
+    if(loading && overlay.hidden)return; // Skipped while waiting for the photos.
+    if(!renderer||reduced.matches||!ready){
+      replay.hidden=true;
+      if(!overlay.hidden)finish(true);
+      return;
+    }
+    // The browser can restore the old scroll position while the images load.
+    window.scrollTo({top:0,behavior:'instant'});
+    if(overlay.hidden)showOpening(returnTo);
+    overlay.removeAttribute('aria-busy');
     stopFrame();paused=false;intro=true;introTime=0;clock=0;chapter=-1;x=y=targetX=targetY=0;
-    hero.dataset.cinema='intro';overlay.style.opacity='1';overlay.hidden=false;overlay.prepend(canvas);resetSize=true;
-    hero.dataset.introTime='0';lock(true);updateIntro();updateButtons();overlay.focus({preventScroll:true});render();start();
+    hero.dataset.cinema='intro';hero.dataset.introTime='0';
+    filmFrame.append(canvas);resetSize=true;
+    updateIntro();updateButtons();render();start();
   }
   function fallback() {
     stopFrame();renderer=null;canvas.style.display='none';hero.dataset.renderer='fallback';
@@ -275,9 +316,8 @@
     x+=(targetX-x)*follow;y+=(targetY-y)*follow;
     if(intro) {
       introTime+=delta;hero.dataset.introTime=introTime.toFixed(2);
+      if(introTime>=DURATION){finish(true);return;}
       updateIntro();
-      if(introTime>HANDOFF){hero.dataset.cinema='ready';overlay.style.opacity=String(clamp((DURATION-introTime)/(DURATION-HANDOFF)));}
-      if(introTime>=DURATION){finish(true);}
     }
     render();start();
   }
@@ -285,9 +325,10 @@
   skip.addEventListener('click',()=>finish(true));replay.addEventListener('click',()=>begin(replay));
   introPause.addEventListener('click',toggle);motion.addEventListener('click',toggle);
   overlay.addEventListener('keydown',event=>{
-    if(event.key==='Escape'){event.preventDefault();finish(true);}
+    if(event.key==='Escape'){event.preventDefault();finish(true);return;}
     if (event.key === 'Tab') {
       event.preventDefault();
+      if(!intro){skip.focus();return;}
       const focused = document.activeElement;
       const next = focused === overlay
         ? (event.shiftKey ? skip : introPause)
@@ -306,7 +347,8 @@
   hero.addEventListener('pointermove',movePointer,{passive:true});
   overlay.addEventListener('pointermove',movePointer,{passive:true});
   hero.addEventListener('pointerleave',()=>{targetX=targetY=0;});
-  new ResizeObserver(()=>{resetSize=true;if(paused)render();}).observe(hero);
+  const resize=new ResizeObserver(()=>{resetSize=true;if(paused)render();});
+  resize.observe(hero);resize.observe(scene);
   addEventListener('resize',()=>{resetSize=true;if(openingLoad)prepareOpening().then(()=>render());if(paused)render();});
   addEventListener('scroll',()=>{
     document.body.classList.toggle('is-scrolled',scrollY>60);
@@ -318,7 +360,7 @@
   }).observe(hero);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFrame();else start();});
   reduced.addEventListener('change',()=>{
-    paused=reduced.matches;if(intro&&paused)finish(true);updateButtons();
+    paused=reduced.matches;if(!overlay.hidden&&paused)finish(true);updateButtons();
     if(paused)stopFrame();else start();
     replay.hidden=reduced.matches||!renderer;
   });
@@ -332,16 +374,23 @@
     const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
     const initialHash = location.hash;
     const wanted = reload || !initialHash || initialHash === '#top';
-    const initialShots=wanted?prepareOpening():null;
+    hero.dataset.renderer='loading';
+    if(wanted){
+      // Show the first title card immediately. A visitor may skip even before
+      // image decoding or the WebGL initialization completes.
+      overlay.setAttribute('aria-busy','true');
+      showOpening(document.activeElement);
+      updateIntro();
+      prepareOpening();
+    }
     try{
-      hero.dataset.renderer='loading';await image.decode();
-      if(reduced.matches){hero.dataset.cinema='ready';hero.dataset.renderer='reduced';replay.hidden=true;return;}
+      await image.decode();
+      if(reduced.matches){hero.dataset.renderer='reduced';replay.hidden=true;finish(true);return;}
       renderer=createRenderer();
-      if(initialShots&&!await initialShots){replay.hidden=true;hero.dataset.renderer='webgl';finish();return;}
       hero.dataset.renderer='webgl';
     }catch(error){console.warn('Cinematic opening: using the still image.',error.message);fallback();return;}
-    if (wanted && location.hash === initialHash) begin();
-    else finish();
+    if(wanted && !overlay.hidden && location.hash===initialHash)begin(savedFocus);
+    else finish(true);
   }
   // Restoring the homepage from the back/forward cache does not run init again.
   window.addEventListener('pageshow', event => {
