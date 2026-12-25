@@ -80,6 +80,20 @@ html.cinema-running{overflow:hidden;scrollbar-gutter:stable}
   .cinematic-hero[data-hero="family-morning"] .world-bottom { grid-row: 3; }
 }
 
+/* Cover only the first paint while the player loads. Never block access if
+   a script fails to load or the browser requests reduced motion. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.cinema-starting::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: #0b0f0e;
+    pointer-events: none;
+    animation: controls-in .18s 1.2s reverse both;
+  }
+}
+
 /* The photo stays opaque as its frame moves into the cover. Only the paper
    behind the frame dissolves, revealing the real header and headline once. */
 .cinematic-hero #world-hero-title:focus { outline: none; }

@@ -370,10 +370,8 @@
   document.body.classList.toggle('is-scrolled',scrollY>60);updateButtons();
   async function init() {
     if(reduced.matches){hero.dataset.cinema='ready';hero.dataset.renderer='reduced';replay.hidden=true;return;}
-    // A refresh always replays the film. Direct links still open their destination.
-    const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
     const initialHash = location.hash;
-    const wanted = reload || !initialHash || initialHash === '#top';
+    const wanted = document.documentElement.classList.contains('cinema-starting');
     hero.dataset.renderer='loading';
     if(wanted){
       // Show the first title card immediately. A visitor may skip even before
